@@ -182,7 +182,7 @@ Carelib has many functions available to aide in theme building as well. Those fu
 As you can see carelib provides many template tags, actions and several filters. The following will demonstrate not only usage but some intermediate usage that can be extended by the theme, child theme or even a plugin.
 
 ### Registering Layouts
-You can register one template at a time by using `carelib_register_layout()` and passing it a name and an associative array. This is done by creating your action hook. Carelib creates the hook `prefix_register_layouts`. You are also able to register your layouts on your `after_setup_theme` callback function.
+You can register one template at a time by using `carelib_register_layout()` and passing it a name and an associative array. This is done by creating your action hook. Carelib creates the hook `prefix_register_layouts`. You are also able to register your layouts on your `after_setup_theme` callback function. Be sure to set one layout as the default.
 
 ```php
 carelib_register_layout( 'sample-layout', array(
@@ -215,5 +215,37 @@ carelib_register_layouts( $array );
 ```
 
 ### Using filters
+Carelib provides many filters from using minified scripts and styles to changing specific classes in HTML elements. For example, if you wanted to change the available breadcrumb your theme provides support for you could use the following:
+
+```php
+add_filter( 'prefix_breadcrumbs_plugins', 'your_new_list' );
+function your_new_list ( $array ) {
+	return array( 'bread-navtx', 'breadcrumb_trail', 'another_options', 'last_possible_option' );
+}
+```
 
 ### Using actions
+Carelib also provides some action hooks. For example using the `carelib_get_template_part` hook. In the following example, we create an array, and load a top menu using `carelib_get_template_part`. In our `framework.php` file we could have:
+
+```php
+// Create an array of data, pass that to our menu template part
+$data = array( '0' => 'key one', '1' => 'key two' );
+carelib_get_template_part( $data, 'top', 'menu' );
+```
+
+From there if a child theme, or plugin wanted to add more, remove, or even execute further functions, they could hook to that like the following:
+
+```php
+add_action( 'prefix_get_template_part_top', 'your_action_here', 10, 3 );
+function your_action_here ( $data, $slug, $name ) {
+	if ( $data[0] == 'key one' ) {
+		printf( '<p>%s</p>', __( 'Wow! I am from the $data passed' ) );
+	}
+	if ( $slug == 'top' ) {
+		printf( '<p>%s</p>', __( 'Wow! This was from the $slug' ) );
+	}
+	if ( $name == 'menu' ) {
+		printf( '<p>%s</p>', __( 'Wow! I am from $name' ) );
+	}
+}
+```
